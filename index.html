@@ -179,7 +179,7 @@
   <div class="head">
     <span class="badge"><span class="dot"></span>브링키 리뷰 답글 키트</span>
     <h1>리뷰 답글,<br><span class="gold">30초 만에 3가지</span>로<br>만들어 드려요</h1>
-    <p class="lead">업종·별점·톤만 고르고 리뷰를 붙여 넣으세요. <strong>리뷰 속 키워드를 반영한 답글 3종</strong>을 바로 복사해 쓰실 수 있습니다. 부정 리뷰는 사과·개선형으로 자동 전환돼요.</p>
+    <p class="lead">업종·별점·톤만 고르고 리뷰를 붙여 넣으세요. <strong>리뷰 속 키워드를 반영한 답글 3종</strong>을 바로 복사해 쓰실 수 있습니다. 칭찬과 아쉬움이 섞인 리뷰는 둘 다 반영하고, 부정 리뷰는 사과·개선형으로 자동 전환돼요.</p>
   </div>
 </header>
 
@@ -308,36 +308,51 @@ var EXAMPLES = [
 
 /* ---------- 키워드 사전 ----------
    리뷰에서 찾으면 답글에 반영할 주제들.
-   words: 탐지 단어, pos/neg: 긍·부정 문맥에서 되받을 표현 */
+   words: 탐지 단어, pos/neg: 해당 주제가 칭찬/불만일 때 되받을 표현.
+   주제별 극성은 절(clause) 단위로 따로 판정한다. 별점만으로 전체를
+   칭찬/불만으로 단정하지 않으므로, 혼합 리뷰에서도 반대말을 하지 않는다. */
 var TOPICS = [
-  { key: "맛",     words: ["맛있", "맛집", "음식", "요리", "메뉴", "간이", "신선"],
+  { key: "맛",     words: ["맛있", "맛없", "맛집", "음식", "요리", "메뉴", "간이", "신선"],
     pos: "음식이 입맛에 맞으셨다니", neg: "음식 맛에서 아쉬움을 드렸다니" },
   { key: "커피·음료", words: ["커피", "라떼", "아메리카노", "음료", "디저트", "케이크", "빵"],
-    pos: "커피와 디저트를 맛있게 드셨다니", neg: "음료 맛에서 기대에 못 미쳤다니" },
-  { key: "친절·서비스", words: ["친절", "서비스", "직원", "사장님", "응대", "상담", "꼼꼼", "불친절"],
+    pos: "음료가 입맛에 맞으셨다니", neg: "음료 맛에서 기대에 못 미쳤다니" },
+  { key: "친절·서비스", words: ["친절", "서비스", "직원", "사장님", "응대", "상담", "꼼꼼", "불친절", "무뚝뚝", "퉁명"],
     pos: "직원 응대가 마음에 드셨다니", neg: "응대 과정에서 불편을 드렸다니" },
-  { key: "대기·속도", words: ["대기", "기다", "느리", "늦", "오래 걸", "웨이팅"],
+  { key: "대기·속도", words: ["대기", "기다", "느리", "늦", "오래 걸", "웨이팅", "바로 들어", "바로 앉"],
     pos: "기다림 없이 편하게 이용하셨다니", neg: "오래 기다리시게 해 드렸다니" },
   { key: "주차",   words: ["주차"],
     pos: "주차까지 편하셨다니", neg: "주차가 불편하셨다니" },
-  { key: "청결",   words: ["깨끗", "청결", "위생", "더럽", "지저분"],
+  { key: "청결",   words: ["깨끗", "청결", "위생", "더럽", "더러", "지저분", "먼지", "머리카락"],
     pos: "깨끗한 공간으로 기억해 주셨다니", neg: "청결 면에서 부족함이 있었다니" },
-  { key: "분위기", words: ["분위기", "인테리어", "예쁘", "감성", "편안", "조용", "시끄"],
+  { key: "분위기", words: ["분위기", "인테리어", "예쁘", "예뻤", "감성", "조용", "시끄", "아늑"],
     pos: "분위기가 편안하셨다니", neg: "분위기 면에서 아쉬움이 있으셨다니" },
-  { key: "가격",   words: ["가격", "가성비", "저렴", "비싸", "양이 많", "푸짐"],
+  { key: "가격",   words: ["가격", "가성비", "저렴", "비싸", "비싼", "비쌌", "양이", "양은", "푸짐"],
     pos: "가격 대비 만족하셨다니", neg: "가격 면에서 부담을 느끼셨다니" },
-  { key: "시설·객실", words: ["객실", "침대", "욕실", "수영장", "시설", "이불", "방이"],
+  { key: "시설·객실", words: ["객실", "침대", "욕실", "수영장", "시설", "이불", "방이", "샤워", "수압", "에어컨", "난방"],
     pos: "객실과 시설이 편하셨다니", neg: "시설 면에서 불편이 있으셨다니" },
-  { key: "위치·뷰", words: ["위치", "바다", "뷰", "경치", "가깝", "역에서"],
-    pos: "위치와 풍경까지 즐기셨다니", neg: "찾아오시는 길이 불편하셨다니" },
-  { key: "머리·시술", words: ["머리", "펌", "염색", "커트", "스타일", "시술"],
+  { key: "위치·뷰", words: ["위치", "바다", "뷰", "경치", "가깝", "가까웠", "역에서", "멀어", "찾기 힘", "헤맸", "전망"],
+    pos: "위치와 풍경이 마음에 드셨다니", neg: "찾아오시는 길이 불편하셨다니" },
+  { key: "머리·시술", words: ["머리", "펌", "염색", "커트", "스타일", "시술", "망쳤", "망함"],
     pos: "머리 스타일이 마음에 드셨다니", neg: "시술 결과에서 아쉬움이 남았다니" },
-  { key: "재방문", words: ["또 올", "또 오", "재방문", "다음에도", "단골", "또 가"],
+  { key: "재방문", words: ["또 올", "또 오", "재방문", "다음에도", "단골", "또 가", "다시는 안", "안 올", "안 갈"],
     pos: "다음에도 찾아 주시겠다니", neg: "다시 찾고 싶은 마음이 줄어드셨다니" }
 ];
 
-var NEG_WORDS = ["불친절", "아쉬", "불편", "별로", "실망", "최악", "더럽", "지저분",
-                 "시끄", "비싸", "늦", "느리", "기다", "대기", "웨이팅", "부족", "못 미"];
+/* 절 단위 극성 판정용 표현 목록.
+   부정어의 부정("불편하지 않았어요", "대기 없이")은 칭찬으로,
+   긍정어의 부정("맛없어요", "친절하지 않았어요")은 불만으로 본다. */
+var NEGATED_NEG = /(불편|비싸|시끄럽|시끄|더럽|지저분|늦|느리|아쉽|아쉬|별로|불친절|부족|실망)(하지않|지않|함이 ?없|함 ?없)|대기 ?없이|웨이팅 ?없이|기다림 ?없이|기다리지않|오래 걸리지않|안 (비싸|시끄|불편|더럽)/g;
+var NEGATED_POS = /(맛있|친절|깨끗|편하|좋|만족|아늑|조용|저렴|푸짐|신선|예쁘|가깝|꼼꼼)(하지않|지않)|맛없|마음에 (안|들지않)|편하지않/g;
+var EXPLICIT_NEG = [/불편/, /아쉬/, /별로/, /실망/, /최악/, /더럽/, /더러/, /지저분/, /시끄/, /비싸/, /비싼/, /비쌌/,
+  /불친절/, /부족/, /늦었/, /늦게/, /늦어/, /느리/, /느렸/, /길었/, /길어서/, /너무 길/, /오래 기다/, /한참 기다/, /넘게 기다/,
+  /\d+\s*분[^.]*기다/, /오래 걸/, /망쳤/, /망함/, /대충/, /맛없/, /안 좋/, /못 미/, /다시는 안/,
+  /안 올/, /안 갈/, /너무 적/, /적어서/, /적었/, /멀어/, /찾기 힘/, /헤맸/, /무뚝뚝/, /퉁명/,
+  /먼지/, /머리카락/, /식었/, /너무 짜/, /싱거웠/, /불만/];
+var EXPLICIT_POS = [/맛있/, /친절/, /깨끗/, /편안/, /편했/, /편하/, /편해/, /넓었/, /좋았/, /좋아/,
+  /좋네/, /좋습/, /만족/, /괜찮/, /저렴/, /푸짐/, /양이 많/, /꼼꼼/, /예쁘/, /예뻤/, /조용/,
+  /신선/, /마음에 들/, /또 올/, /또 오/, /다음에도/, /단골/, /바로 들어/, /바로 앉/, /빠르/,
+  /빨랐/, /금방/, /아늑/, /가깝/, /가까웠/, /합리적/, /상냥/, /세심/, /정성/, /최고/, /추천/,
+  /감동/, /행복/, /즐거/, /쉬기 좋/, /편히/];
 
 /* 업종별 마무리 초대 문구 */
 var INVITE = {
@@ -369,7 +384,7 @@ function shuffle(rand, arr) {
   return a;
 }
 
-/* 주제별 '아쉬운 부분' 명사 표현 (두 번째 키워드 사과 문장용) */
+/* 주제별 '아쉬운 부분' 명사 표현 (사과 문장용) */
 var ISSUE = {
   "맛": "음식 맛", "커피·음료": "음료 맛", "친절·서비스": "직원 응대",
   "대기·속도": "대기 시간", "주차": "주차", "청결": "청결 상태",
@@ -377,37 +392,10 @@ var ISSUE = {
   "위치·뷰": "찾아오시는 길", "머리·시술": "시술 결과", "재방문": "재방문 의사"
 };
 
-/* 업종과 특히 잘 맞는 주제 (긍정 리뷰에서 먼저 되받기) */
+/* 업종과 특히 잘 맞는 주제 (칭찬을 먼저 되받기) */
 var INDUSTRY_BOOST = {
   "카페": "커피·음료", "미용실": "머리·시술", "숙소": "시설·객실", "식당": "맛"
 };
-
-function detectTopics(review, negative, industry) {
-  var sentences = review.split(/[.!?\n]/);
-  var scored = [];
-  TOPICS.forEach(function (topic, idx) {
-    var hits = topic.words.filter(function (w) { return review.indexOf(w) !== -1; });
-    if (!hits.length) return;
-    var score = 0;
-    hits.forEach(function (w) {
-      /* 부정 단어 자체(대기·불친절 등)가 걸리면 불만 주제일 가능성이 큼 */
-      if (NEG_WORDS.indexOf(w) !== -1) score += 3;
-      /* 같은 문장에 부정 표현이 함께 있으면 불만 문맥으로 봄 */
-      sentences.forEach(function (s) {
-        if (s.indexOf(w) !== -1 && hasNegWords(s)) score += 2;
-        /* "음식은 괜찮았는데…"처럼 칭찬 문맥이면 불만 주제에서 제외 */
-        if (negative && s.indexOf(w) !== -1 && /괜찮|좋았|맛있었|만족|친절하셨/.test(s)) score -= 4;
-      });
-    });
-    if (!negative && INDUSTRY_BOOST[industry] === topic.key) score += 2;
-    scored.push({ topic: topic, score: score, idx: idx });
-  });
-  /* 부정 리뷰는 불만 점수 높은 주제부터, 긍정 리뷰는 업종 가중치 순 */
-  scored.sort(function (a, b) {
-    return (b.score - a.score) || (a.idx - b.idx);
-  });
-  return scored.map(function (s) { return s.topic; });
-}
 
 /* 받침 유무에 따라 '으로/로' 선택 */
 function euro(word) {
@@ -418,65 +406,173 @@ function euro(word) {
   }
   return "으로";
 }
-function hasNegWords(review) {
-  return NEG_WORDS.some(function (w) { return review.indexOf(w) !== -1; });
+
+/* 리뷰를 절 단위로 나눈다.
+   "주차는 불편했지만 맛있었어요"처럼 한 문장에 칭찬과 불만이 섞여도
+   절마다 따로 극성을 볼 수 있게 대조·연결 표현에서 끊는다. */
+function splitClauses(review) {
+  var text = review.replace(/지 않/g, "지않").replace(/하지 않/g, "하지않");
+  return text
+    .split(/[.!?~\n]+/)
+    .reduce(function (acc, sentence) {
+      return acc.concat(sentence.split(
+        /,|;|하지만|그렇지만|그런데|다만|반면에|지만\s*|는데\s*|은데\s*|고\s+|며\s+|면서\s+/));
+    }, [])
+    .map(function (c) { return c.trim(); })
+    .filter(function (c) { return c.length > 0; });
+}
+
+/* 한 절의 극성 점수: 양수면 칭찬, 음수면 불만, 0이면 중립 언급 */
+function clauseScore(clause) {
+  var score = 0;
+  var rest = clause;
+  var m;
+  NEGATED_NEG.lastIndex = 0;
+  while ((m = NEGATED_NEG.exec(rest)) !== null) score += 3;
+  rest = rest.replace(NEGATED_NEG, " ");
+  NEGATED_POS.lastIndex = 0;
+  while ((m = NEGATED_POS.exec(rest)) !== null) score -= 3;
+  rest = rest.replace(NEGATED_POS, " ");
+  /* "불친절" 속 "친절"을 칭찬으로 세지 않도록 먼저 지운다 */
+  var negHit = EXPLICIT_NEG.some(function (re) { return re.test(rest); });
+  if (negHit) score -= 2;
+  var posText = rest.replace(/불친절/g, " ").replace(/불편/g, " "); /* "불편했" 속 "편했" 오탐 방지 */
+  var posHit = EXPLICIT_POS.some(function (re) { return re.test(posText); });
+  if (posHit) score += 2;
+  return score;
+}
+
+/* 주제별로 칭찬인지 불만인지 분류한다.
+   같은 주제가 칭찬과 불만에 모두 걸리면, 다른 불만 주제가 있을 때는
+   칭찬으로 남기고(불만은 그 주제로 사과), 없을 때는 불만으로 본다. */
+function analyzeReview(review, industry) {
+  var clauses = splitClauses(review);
+  var entries = [];
+  TOPICS.forEach(function (topic, idx) {
+    var pos = 0, neg = 0, firstAt = -1;
+    clauses.forEach(function (clause, ci) {
+      var hit = topic.words.some(function (w) { return clause.indexOf(w) !== -1; });
+      if (!hit) return;
+      if (firstAt === -1) firstAt = ci;
+      var s = clauseScore(clause);
+      if (s > 0) pos += s;
+      else if (s < 0) neg += s;
+    });
+    if (pos === 0 && neg === 0) return; /* 중립 언급은 되받지 않는다 */
+    entries.push({ topic: topic, pos: pos, neg: neg, idx: idx, firstAt: firstAt });
+  });
+
+  var hasOtherNeg = function (self) {
+    return entries.some(function (e) { return e !== self && e.neg < 0 && e.pos === 0; });
+  };
+  var posTopics = [], negTopics = [];
+  entries.forEach(function (e) {
+    if (e.pos > 0 && e.neg < 0) {
+      if (hasOtherNeg(e)) posTopics.push(e); else negTopics.push(e);
+    } else if (e.pos > 0) posTopics.push(e);
+    else negTopics.push(e);
+  });
+
+  posTopics.sort(function (a, b) {
+    var boostA = INDUSTRY_BOOST[industry] === a.topic.key ? 0 : 1;
+    var boostB = INDUSTRY_BOOST[industry] === b.topic.key ? 0 : 1;
+    return (boostA - boostB) || (b.pos - a.pos) || (a.firstAt - b.firstAt);
+  });
+  negTopics.sort(function (a, b) {
+    return (a.neg - b.neg) || (a.firstAt - b.firstAt);
+  });
+
+  var topics = posTopics.map(function (e) { return { topic: e.topic, polarity: "pos" }; })
+    .concat(negTopics.map(function (e) { return { topic: e.topic, polarity: "neg" }; }));
+
+  return {
+    posTopics: posTopics.map(function (e) { return e.topic; }),
+    negTopics: negTopics.map(function (e) { return e.topic; }),
+    topics: topics
+  };
 }
 
 /* ---------- 답글 생성 ---------- */
 function generateReplies(opts) {
   var rand = rng(opts.seed + 1);
-  var negative = opts.stars <= 2 || (opts.stars === 3 && hasNegWords(opts.review));
-  var topics = detectTopics(opts.review, negative, opts.industry);
-  var neutral = !negative && opts.stars === 3;
+  var analysis = analyzeReview(opts.review, opts.industry);
+  var posTopics = analysis.posTopics;
+  var negTopics = analysis.negTopics;
+  var hasPos = posTopics.length > 0;
+  var hasNeg = negTopics.length > 0;
+
+  /* 별점과 실제 내용(칭찬/불만 주제)을 함께 보고 형태를 정한다 */
+  var mode;
+  if (opts.stars <= 2) mode = hasPos ? "mixedNegative" : "negative";
+  else if (opts.stars === 3) mode = (hasPos && hasNeg) ? "mixedNeutral" : (hasNeg ? "negative" : "neutral");
+  else mode = hasNeg ? "mixedPositive" : "positive";
+  var negative = mode === "negative" || mode === "mixedNegative";
+  var neutral = mode === "neutral" || mode === "mixedNeutral";
+
   var shop = opts.shop.trim();
   var shopRef = shop ? shop + "입니다" : "저희 가게입니다";
   var shopShort = shop || "저희 가게";
   var invite = pick(rand, INVITE[opts.industry] || INVITE["기타"]);
 
-  /* 키워드 되받기 문장 재료 */
-  var echoPos = topics.length ? topics[0].pos : "좋게 봐 주셨다니";
-  var echoPos2 = topics.length > 1 ? topics[1].pos : null;
-  var echoNeg = topics.length ? topics[0].neg : "기대에 못 미치는 경험을 드렸다니";
-  var issue2 = topics.length > 1 ? (ISSUE[topics[1].key] || null) : null;
+  var echoPos = hasPos ? posTopics[0].pos : null;
+  var echoPos2 = posTopics.length > 1 ? posTopics[1].pos : null;
+  var echoNeg = hasNeg ? negTopics[0].neg : "기대에 못 미치는 경험을 드렸다니";
+  var issue1 = hasNeg ? (ISSUE[negTopics[0].key] || "말씀해 주신 내용") : "말씀해 주신 내용";
+  var issue2 = negTopics.length > 1 ? (ISSUE[negTopics[1].key] || null) : null;
+
+  var waitFix = (opts.industry === "식당" || opts.industry === "카페")
+    ? "대기 시간을 줄일 수 있도록 주문·조리 순서를 다시 점검하겠습니다"
+    : "대기 시간을 줄일 수 있도록 예약·안내 순서를 다시 점검하겠습니다";
+  var improve = {
+    "대기·속도": waitFix,
+    "주차": "주차 안내를 더 알기 쉽게 정리해 안내드리겠습니다",
+    "친절·서비스": "직원 응대 교육을 다시 진행해 더 세심하게 모시겠습니다",
+    "청결": "청결 점검 횟수를 늘려 더 깨끗한 공간으로 만들겠습니다",
+    "맛": "메뉴 맛을 다시 점검해 더 나은 맛으로 보답하겠습니다",
+    "커피·음료": "음료 맛을 다시 점검해 더 나은 맛으로 보답하겠습니다",
+    "가격": "가격 대비 만족하실 수 있도록 구성을 다시 살펴보겠습니다",
+    "분위기": "더 편안히 머무르실 수 있도록 공간을 다시 살펴보겠습니다",
+    "시설·객실": "시설을 다시 점검해 더 편안히 쉬실 수 있게 하겠습니다",
+    "위치·뷰": "찾아오시는 길을 더 알기 쉽게 안내드리겠습니다",
+    "머리·시술": "상담부터 마무리까지 더 꼼꼼히 챙기겠습니다",
+    "재방문": "말씀해 주신 부분은 바로 점검해 개선하겠습니다"
+  };
+  var improveText = (hasNeg && improve[negTopics[0].key]) ||
+    "말씀해 주신 부분은 바로 점검해 개선하겠습니다";
+  var issue2Sentence = issue2 ? " " + issue2 + " 부분도 함께 챙기겠습니다." : "";
 
   var greetings, bodies, closings, names;
 
-  if (negative) {
-    names = ["사과·개선형 ① 정중히 사과", "사과·개선형 ② 개선 약속", "사과·개선형 ③ 재방문 초대"];
-    if (opts.tone === "유쾌") {
-      greetings = [
-        "솔직한 리뷰, 정말 감사합니다. " + shopRef + ".",
-        "귀한 시간 내어 남겨 주신 리뷰 잘 읽었습니다. " + shopRef + "."
-      ];
-    } else if (opts.tone === "친근") {
-      greetings = [
-        "안녕하세요, " + shopRef + ". 솔직한 리뷰 남겨 주셔서 감사해요.",
-        "안녕하세요! " + shopRef + ". 리뷰 꼼꼼히 읽어 봤어요."
-      ];
-    } else {
-      greetings = [
-        "안녕하세요, " + shopRef + ". 소중한 리뷰 남겨 주셔서 감사합니다.",
-        "안녕하십니까, " + shopRef + ". 귀한 의견 진심으로 감사드립니다."
-      ];
-    }
-    var waitFix = (opts.industry === "식당" || opts.industry === "카페")
-      ? "대기 시간을 줄일 수 있도록 주문·조리 순서를 다시 점검하겠습니다"
-      : "대기 시간을 줄일 수 있도록 예약·안내 순서를 다시 점검하겠습니다";
-    var improve = {
-      "대기·속도": waitFix,
-      "주차": "주차 안내를 더 알기 쉽게 정리해 안내드리겠습니다",
-      "친절·서비스": "직원 응대 교육을 다시 진행해 더 세심하게 모시겠습니다",
-      "청결": "청결 점검 횟수를 늘려 더 깨끗한 공간으로 만들겠습니다",
-      "맛": "메뉴 맛을 다시 점검해 더 나은 맛으로 보답하겠습니다",
-      "가격": "가격 대비 만족하실 수 있도록 구성을 다시 살펴보겠습니다"
-    };
-    var improveText = (topics.length && improve[topics[0].key]) ||
-      "말씀해 주신 부분은 바로 점검해 개선하겠습니다";
+  function warmGreetings() {
+    if (opts.tone === "유쾌") return [
+      "우와, 이런 리뷰 보면 하루가 다 행복해져요! " + shopRef + ".",
+      "리뷰 읽고 저희 직원들 다 같이 웃었어요. " + shopRef + "!"
+    ];
+    if (opts.tone === "정중") return [
+      "안녕하세요, " + shopRef + ". 따뜻한 리뷰 진심으로 감사드립니다.",
+      "안녕하십니까, " + shopRef + ". 소중한 후기 남겨 주셔서 감사합니다."
+    ];
+    return [
+      "안녕하세요, " + shopRef + "! 따뜻한 리뷰 정말 감사해요.",
+      "안녕하세요! " + shopRef + ". 리뷰 보고 기분이 너무 좋았어요."
+    ];
+  }
+  function calmGreetings() {
+    if (opts.tone === "정중") return [
+      "안녕하세요, " + shopRef + ". 소중한 리뷰 남겨 주셔서 감사합니다.",
+      "안녕하십니까, " + shopRef + ". 귀한 의견 진심으로 감사드립니다."
+    ];
+    return [
+      "안녕하세요, " + shopRef + ". 솔직한 리뷰 남겨 주셔서 감사해요.",
+      "안녕하세요! " + shopRef + ". 리뷰 꼼꼼히 읽어 봤어요."
+    ];
+  }
 
+  if (mode === "negative") {
+    names = ["사과·개선형 ① 정중히 사과", "사과·개선형 ② 개선 약속", "사과·개선형 ③ 재방문 초대"];
+    greetings = calmGreetings();
     bodies = [
-      echoNeg + " 진심으로 죄송합니다." +
-        (issue2 ? " " + issue2 + " 부분도 함께 사과드립니다." : "") +
-        " " + improveText + ".",
+      echoNeg + " 진심으로 죄송합니다." + issue2Sentence + " " + improveText + ".",
       "먼저 불편을 드려 죄송하다는 말씀부터 드립니다. " + echoNeg + " 저희도 마음이 무겁습니다. " +
         improveText + ".",
       echoNeg + " 정말 죄송합니다. 남겨 주신 말씀 하나하나 새기고, " +
@@ -487,17 +583,67 @@ function generateReplies(opts) {
       "한 번 더 기회를 주신다면 더 나아진 " + shopShort + euro(shopShort) + " 모시겠습니다.",
       "소중한 의견 감사드리며, 더 좋은 모습으로 다시 뵙겠습니다."
     ];
-  } else if (neutral) {
-    names = ["균형형 ① 감사+개선", "균형형 ② 솔직한 피드백 환영", "균형형 ③ 다음엔 더 좋게"];
-    greetings = opts.tone === "정중"
-      ? ["안녕하세요, " + shopRef + ". 소중한 리뷰 감사합니다.",
-         "안녕하십니까, " + shopRef + ". 귀한 의견 감사드립니다."]
-      : ["안녕하세요, " + shopRef + "! 리뷰 남겨 주셔서 감사해요.",
-         "안녕하세요! " + shopRef + ". 솔직한 리뷰 잘 읽었어요."];
+  } else if (mode === "mixedNegative") {
+    /* 낮은 별점이지만 칭찬이 섞인 리뷰: 칭찬은 감사로, 불만은 사과로 */
+    names = ["사과·개선형 ① 칭찬 감사+사과", "사과·개선형 ② 개선 약속", "사과·개선형 ③ 재방문 초대"];
+    greetings = calmGreetings();
     bodies = [
-      echoPos + " 다행입니다. 다만 아쉬운 점도 있으셨을 텐데, 말씀해 주신 부분은 더 나아지도록 챙기겠습니다.",
-      "좋았던 점과 아쉬웠던 점을 솔직히 적어 주셔서 큰 도움이 됐어요. 부족했던 부분은 꼭 개선하겠습니다.",
-      echoPos + " 감사한 마음입니다. 기대에 조금 못 미친 부분은 다음 방문 때 더 잘 모실 수 있게 준비하겠습니다."
+      echoPos + " 감사한 마음입니다. 그런데 " + echoNeg + " 진심으로 죄송합니다." +
+        issue2Sentence + " " + improveText + ".",
+      "좋게 봐 주신 부분은 정말 감사합니다. 다만 " + issue1 + " 부분에서 불편을 드려 죄송합니다. " +
+        improveText + ".",
+      echoPos + " 다행이지만, " + echoNeg + " 마음이 무겁습니다. 남겨 주신 말씀 새기고 " +
+        improveText + "."
+    ];
+    closings = [
+      "다음에 다시 찾아 주신다면, 달라진 모습으로 꼭 보답하겠습니다.",
+      "한 번 더 기회를 주신다면 더 나아진 " + shopShort + euro(shopShort) + " 모시겠습니다.",
+      "소중한 의견 감사드리며, 더 좋은 모습으로 다시 뵙겠습니다."
+    ];
+  } else if (mode === "mixedPositive") {
+    /* 높은 별점이지만 아쉬움이 섞인 리뷰: 감사하되 아쉬움은 챙긴다 */
+    names = ["감사+아쉬움형 ① 감사 먼저", "감사+아쉬움형 ② 아쉬움 챙기기", "감사+아쉬움형 ③ 재방문 초대"];
+    greetings = warmGreetings();
+    var thanksPart = echoPos
+      ? echoPos + " 저희도 정말 기쁩니다."
+      : "좋은 별점 주셔서 정말 감사합니다.";
+    bodies = [
+      thanksPart + " 다만 " + issue1 + " 부분은 불편하셨을 텐데 죄송합니다." +
+        issue2Sentence + " " + improveText + ".",
+      (echoPos ? "좋게 봐 주셔서 감사합니다. " : "찾아 주셔서 감사합니다. ") +
+        "아쉬우셨던 " + issue1 + " 부분은 저희가 꼭 챙기겠습니다. " + improveText + ".",
+      thanksPart + " " + echoNeg + " 그 부분은 아쉬움이 남으셨을 것 같아 죄송합니다. " +
+        improveText + "."
+    ];
+    closings = [
+      invite + ". 또 뵙기를 기다릴게요!",
+      "다음 방문 때는 아쉬움 없이 더 기분 좋게 모시겠습니다. 감사합니다!",
+      invite + ". 언제든 편하게 들러 주세요."
+    ];
+  } else if (mode === "mixedNeutral") {
+    names = ["균형형 ① 감사+개선", "균형형 ② 솔직한 피드백 환영", "균형형 ③ 다음엔 더 좋게"];
+    greetings = calmGreetings();
+    bodies = [
+      echoPos + " 다행입니다. 다만 " + issue1 + " 부분은 불편하셨을 텐데 죄송합니다." +
+        issue2Sentence + " " + improveText + ".",
+      "좋았던 점과 아쉬웠던 점을 솔직히 적어 주셔서 큰 도움이 됐어요. " +
+        issue1 + " 부분은 꼭 개선하겠습니다.",
+      echoPos + " 감사한 마음입니다. " + echoNeg + " 그 부분은 다음 방문 때 더 잘 모실 수 있게 준비하겠습니다."
+    ];
+    closings = [
+      invite + ". 다음엔 별 다섯 개 받을 수 있게 노력하겠습니다!",
+      "다음에 오시면 더 만족하실 수 있게 준비해 둘게요.",
+      "또 찾아 주시면 더 좋은 모습으로 인사드리겠습니다."
+    ];
+  } else if (mode === "neutral") {
+    /* 별점 3점이지만 불만이 없는 리뷰: 없는 아쉬움을 만들지 않는다 */
+    names = ["감사형 ① 따뜻하게", "감사형 ② 다음엔 더 좋게", "감사형 ③ 재방문 초대"];
+    greetings = calmGreetings();
+    var neutralEcho = echoPos || "찾아 주시고 리뷰까지 남겨 주셨다니";
+    bodies = [
+      neutralEcho + " 감사합니다. 다음 방문 때는 더 만족하실 수 있게 정성껏 준비하겠습니다.",
+      "남겨 주신 말씀 잘 읽었습니다. " + neutralEcho + " 앞으로 더 좋은 모습 보여 드리겠습니다.",
+      neutralEcho + " 보람을 느낍니다. 다음엔 더 기분 좋은 경험으로 모시겠습니다."
     ];
     closings = [
       invite + ". 다음엔 별 다섯 개 받을 수 있게 노력하겠습니다!",
@@ -506,27 +652,13 @@ function generateReplies(opts) {
     ];
   } else {
     names = ["감사형 ① 따뜻하게", "감사형 ② 키워드 콕 집어", "감사형 ③ 재방문 초대"];
-    if (opts.tone === "유쾌") {
-      greetings = [
-        "우와, 이런 리뷰 보면 하루가 다 행복해져요! " + shopRef + ".",
-        "리뷰 읽고 저희 직원들 다 같이 웃었어요. " + shopRef + "!"
-      ];
-    } else if (opts.tone === "정중") {
-      greetings = [
-        "안녕하세요, " + shopRef + ". 따뜻한 리뷰 진심으로 감사드립니다.",
-        "안녕하십니까, " + shopRef + ". 소중한 후기 남겨 주셔서 감사합니다."
-      ];
-    } else {
-      greetings = [
-        "안녕하세요, " + shopRef + "! 따뜻한 리뷰 정말 감사해요.",
-        "안녕하세요! " + shopRef + ". 리뷰 보고 기분이 너무 좋았어요."
-      ];
-    }
+    greetings = warmGreetings();
+    var posEcho = echoPos || "좋게 봐 주셨다니";
     bodies = [
-      echoPos + " 저희도 정말 기쁩니다." +
+      posEcho + " 저희도 정말 기쁩니다." +
         (echoPos2 ? " " + echoPos2 + " 더없이 감사한 마음이에요." : " 이렇게 좋게 기억해 주셔서 감사해요."),
-      "남겨 주신 말씀 하나하나가 저희에게는 큰 힘이 됩니다. " + echoPos + " 앞으로도 변함없이 정성껏 모시겠습니다.",
-      echoPos + " 보람을 느낍니다. 좋은 경험으로 남으셨다니 다행이에요."
+      "남겨 주신 말씀 하나하나가 저희에게는 큰 힘이 됩니다. " + posEcho + " 앞으로도 변함없이 정성껏 모시겠습니다.",
+      posEcho + " 보람을 느낍니다. 좋은 경험으로 남으셨다니 다행이에요."
     ];
     closings = [
       invite + ". 또 뵙기를 기다릴게요!",
@@ -546,7 +678,16 @@ function generateReplies(opts) {
     };
   });
 
-  return { replies: replies, topics: topics, negative: negative, neutral: neutral };
+  var modeLabel = {
+    positive: "감사형", mixedPositive: "감사+아쉬움형", neutral: "감사형",
+    mixedNeutral: "균형형", mixedNegative: "사과·개선형", negative: "사과·개선형"
+  }[mode];
+
+  return {
+    replies: replies, topics: analysis.topics,
+    posTopics: posTopics, negTopics: negTopics,
+    mode: mode, modeLabel: modeLabel, negative: negative, neutral: neutral
+  };
 }
 
 /* ---------- UI ---------- */
@@ -674,7 +815,7 @@ function generate(scroll) {
     result.topics.slice(0, 5).forEach(function (t) {
       var s = document.createElement("span");
       s.className = "kw";
-      s.textContent = "#" + t.key;
+      s.textContent = "#" + t.topic.key + (t.polarity === "neg" ? " · 아쉬움" : " · 칭찬");
       kwBox.appendChild(s);
     });
   } else {
@@ -686,7 +827,7 @@ function generate(scroll) {
 
   $("resultMeta").textContent =
     state.industry + " · 별점 " + state.stars + "점 · " + state.tone + "한 톤" +
-    (result.negative ? " · 사과·개선형" : "");
+    " · " + result.modeLabel;
 
   var box = $("replies");
   box.innerHTML = "";
