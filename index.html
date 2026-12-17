@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111114">
+<title>브링키 리뷰 답글 키트 | 소상공인 리뷰 답글 생성기</title>
+<meta name="description" content="업종·별점·톤만 고르면 리뷰 내용을 반영한 답글 3종을 바로 만들어 드립니다.">
+<style>
+  :root{
+    --black:#111114; --gold:#F5C242; --gold-dark:#d9a91f;
+    --bg:#f6f4ef; --card:#ffffff; --text:#1b1b1e; --muted:#6b6b70;
+    --line:#e7e2d6; --radius:18px;
+    --shadow:0 10px 30px rgba(17,17,20,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+    line-height:1.55;word-break:keep-all;
+  }
+  a{color:inherit}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px 56px}
+
+  /* Header */
+  header{background:var(--black);color:#fff;padding:28px 0 34px;margin-bottom:-18px}
+  .head{max-width:860px;margin:0 auto;padding:0 16px}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    border:1px solid rgba(245,194,66,.55);color:var(--gold);
+    padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.02em;
+  }
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+  h1{font-size:clamp(28px,6vw,42px);line-height:1.18;margin:16px 0 10px;letter-spacing:-.02em}
+  h1 .gold{color:var(--gold)}
+  .lead{color:#d8d8dc;margin:0;font-size:16px;max-width:620px}
+  .lead strong{color:#fff}
+
+  /* Cards */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px;margin-top:18px;
+  }
+  .card h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+  .card .sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .step{
+    display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;
+    background:var(--black);color:var(--gold);font-size:14px;font-weight:800;
+    vertical-align:-6px;margin-right:8px;
+  }
+
+  label{display:block;font-weight:700;font-size:15px;margin:18px 0 8px}
+  label:first-of-type{margin-top:0}
+  .hint{font-weight:400;color:var(--muted);font-size:13px}
+  input[type="text"],textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    padding:13px 14px;font:inherit;font-size:16px;color:var(--text);outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  textarea{min-height:118px;resize:vertical}
+  input[type="text"]:focus,textarea:focus{
+    border-color:var(--gold-dark);box-shadow:0 0 0 3px rgba(245,194,66,.28);
+  }
+  .count{text-align:right;color:var(--muted);font-size:12px;margin-top:5px}
+
+  /* Chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    appearance:none;border:1.5px solid var(--line);background:#fff;color:var(--text);
+    padding:10px 16px;border-radius:999px;font:inherit;font-size:15px;font-weight:600;
+    cursor:pointer;min-height:44px;transition:all .15s;
+  }
+  .chip:hover{border-color:var(--gold-dark)}
+  .chip[aria-pressed="true"]{background:var(--black);color:var(--gold);border-color:var(--black)}
+
+  /* Stars */
+  .stars{display:flex;gap:4px}
+  .star{
+    appearance:none;border:0;background:none;cursor:pointer;padding:6px 4px;
+    font-size:38px;line-height:1;color:#ddd6c4;min-width:48px;min-height:52px;
+    transition:transform .1s,color .15s;
+  }
+  .star:active{transform:scale(1.15)}
+  .star.on{color:var(--gold)}
+  .star-label{font-size:14px;color:var(--muted);margin-top:2px}
+  .star-label strong{color:var(--text)}
+
+  /* Buttons */
+  .btn{
+    appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;
+    border-radius:14px;min-height:52px;padding:14px 20px;font-size:16px;
+    transition:transform .1s,opacity .15s,background .15s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn-primary{background:var(--gold);color:var(--black);width:100%;font-size:17px;margin-top:24px}
+  .btn-primary:hover{background:#ffc94f}
+  .btn-dark{background:var(--black);color:#fff}
+  .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--gold-dark)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .examples{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
+  @media(min-width:640px){.examples{grid-template-columns:1fr 1fr 1fr}}
+  .example{
+    text-align:left;background:#fffdf6;border:1.5px dashed #e3cf8f;border-radius:14px;
+    padding:14px;cursor:pointer;font:inherit;min-height:44px;
+  }
+  .example:hover{border-color:var(--gold-dark);background:#fff9e6}
+  .example b{display:block;font-size:15px;margin-bottom:4px}
+  .example span{color:var(--muted);font-size:13px;display:block;line-height:1.45}
+  .example .tag{color:#9a7b12;font-weight:800;font-size:12px;margin-bottom:6px}
+
+  /* Results */
+  #resultCard{display:none}
+  #resultCard.show{display:block}
+  .result-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .result-head h2{margin:0}
+  .keywords{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+  .kw{
+    background:#fff6d9;border:1px solid #f0dc9a;color:#7a5f08;
+    font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;
+  }
+  .kw.none{background:#f1f1f3;border-color:var(--line);color:var(--muted)}
+  .reply{
+    border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-top:14px;background:#fff;
+  }
+  .reply-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .reply-name{font-weight:800;font-size:15px}
+  .reply-name .num{
+    display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+    background:var(--gold);color:var(--black);font-size:13px;margin-right:7px;vertical-align:-5px;
+  }
+  .reply p{margin:0;font-size:16px;white-space:pre-wrap}
+  .reply-meta{color:var(--muted);font-size:12px;margin-top:10px}
+  .copy-btn{
+    appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:14px;
+    background:var(--black);color:var(--gold);border-radius:999px;
+    padding:10px 16px;min-height:44px;white-space:nowrap;transition:background .15s;
+  }
+  .copy-btn.done{background:#1d7a3a;color:#fff}
+  .result-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+  @media(min-width:560px){.result-actions{grid-template-columns:1fr 1fr}}
+
+  .alert{
+    display:none;background:#fff1f1;border:1px solid #f3c2c2;color:#8c1d1d;
+    border-radius:12px;padding:12px 14px;font-size:14px;margin-top:16px;
+  }
+  .alert.show{display:block}
+
+  .tips{margin:0;padding-left:20px;color:#3d3d42;font-size:15px}
+  .tips li{margin:7px 0}
+  .tips b{color:var(--text)}
+
+  footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px;line-height:1.7}
+  footer .brand{color:var(--black);font-weight:800}
+  footer .brand i{font-style:normal;color:var(--gold-dark)}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
+    transform:translate(-50%,80px);background:var(--black);color:#fff;
+    padding:13px 20px;border-radius:999px;font-weight:700;font-size:15px;
+    box-shadow:0 12px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;
+    transition:all .25s;z-index:50;max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  .toast .gold{color:var(--gold)}
+
+  @media(max-width:480px){
+    .card{padding:18px 16px}
+    .star{font-size:34px;min-width:44px}
+    .reply{padding:16px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head">
+    <span class="badge"><span class="dot"></span>브링키 리뷰 답글 키트</span>
+    <h1>리뷰 답글,<br><span class="gold">30초 만에 3가지</span>로<br>만들어 드려요</h1>
+    <p class="lead">업종·별점·톤만 고르고 리뷰를 붙여 넣으세요. <strong>리뷰 속 키워드를 반영한 답글 3종</strong>을 바로 복사해 쓰실 수 있습니다. 부정 리뷰는 사과·개선형으로 자동 전환돼요.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 예시 -->
+  <section class="card" aria-labelledby="exTitle">
+    <h2 id="exTitle">먼저 예시로 눌러보세요</h2>
+    <p class="sub">버튼을 누르면 입력칸이 채워지고 답글이 바로 생성됩니다.</p>
+    <div class="examples">
+      <button type="button" class="example" data-example="0">
+        <span class="tag">카페 · 별점 5 · 친근</span>
+        <b>칭찬 리뷰 예시</b>
+        <span>“커피도 맛있고 사장님이 너무 친절하셨어요…”</span>
+      </button>
+      <button type="button" class="example" data-example="1">
+        <span class="tag">식당 · 별점 2 · 정중</span>
+        <b>아쉬운 리뷰 예시</b>
+        <span>“음식은 괜찮았는데 대기가 너무 길었어요…”</span>
+      </button>
+      <button type="button" class="example" data-example="2">
+        <span class="tag">미용실 · 별점 4 · 유쾌</span>
+        <b>재방문 리뷰 예시</b>
+        <span>“머리 마음에 들어요. 다음에도 또 올게요!”</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 입력 -->
+  <section class="card" aria-labelledby="inputTitle">
+    <h2 id="inputTitle"><span class="step">1</span>리뷰 정보 입력</h2>
+    <p class="sub">가게명은 비워 두셔도 됩니다. 리뷰 내용은 복사해서 붙여 넣으세요.</p>
+
+    <label>업종</label>
+    <div class="chips" id="industryChips" role="group" aria-label="업종 선택">
+      <button type="button" class="chip" data-value="식당" aria-pressed="true">🍽 식당</button>
+      <button type="button" class="chip" data-value="카페" aria-pressed="false">☕ 카페</button>
+      <button type="button" class="chip" data-value="미용실" aria-pressed="false">✂️ 미용실</button>
+      <button type="button" class="chip" data-value="숙소" aria-pressed="false">🏠 숙소</button>
+      <button type="button" class="chip" data-value="기타" aria-pressed="false">🏪 기타</button>
+    </div>
+
+    <label for="shopName">가게명 <span class="hint">(선택)</span></label>
+    <input type="text" id="shopName" placeholder="예) 강릉 바다식당" maxlength="40" autocomplete="organization">
+
+    <label>별점</label>
+    <div class="stars" id="stars" role="radiogroup" aria-label="별점 선택"></div>
+    <div class="star-label" id="starLabel"></div>
+
+    <label for="reviewText">리뷰 내용</label>
+    <textarea id="reviewText" maxlength="1000" placeholder="고객이 남긴 리뷰를 그대로 붙여 넣어 주세요.&#10;예) 음식은 맛있었는데 주차가 조금 불편했어요. 직원분은 친절하셨습니다."></textarea>
+    <div class="count"><span id="charCount">0</span> / 1,000자</div>
+
+    <label>답글 톤</label>
+    <div class="chips" id="toneChips" role="group" aria-label="톤 선택">
+      <button type="button" class="chip" data-value="친근" aria-pressed="true">😊 친근하게</button>
+      <button type="button" class="chip" data-value="정중" aria-pressed="false">🙏 정중하게</button>
+      <button type="button" class="chip" data-value="유쾌" aria-pressed="false">🎉 유쾌하게</button>
+    </div>
+
+    <div class="alert" id="alert" role="alert"></div>
+
+    <button type="button" class="btn btn-primary" id="generateBtn">답글 3종 만들기</button>
+  </section>
+
+  <!-- 결과 -->
+  <section class="card" id="resultCard" aria-labelledby="resultTitle">
+    <div class="result-head">
+      <h2 id="resultTitle"><span class="step">2</span>답글 3종 완성</h2>
+      <span class="hint" id="resultMeta"></span>
+    </div>
+    <div class="keywords" id="keywords" aria-label="반영된 키워드"></div>
+    <div id="replies"></div>
+    <div class="result-actions">
+      <button type="button" class="btn btn-dark" id="regenBtn">🔄 다른 표현으로 다시 생성</button>
+      <button type="button" class="btn btn-ghost" id="resetBtn">입력 초기화</button>
+    </div>
+    <p class="sub" style="margin:16px 0 0">복사한 뒤, 가게 상황(메뉴명·개선 내용 등)에 맞게 한두 군데만 다듬어 올리시면 가장 자연스럽습니다.</p>
+  </section>
+
+  <!-- 팁 -->
+  <section class="card" aria-labelledby="tipsTitle">
+    <h2 id="tipsTitle">답글 잘 쓰는 3가지 원칙</h2>
+    <p class="sub">이 키트의 답글도 아래 원칙으로 구성돼 있어요.</p>
+    <ul class="tips">
+      <li><b>리뷰 내용을 짚어 주세요.</b> “맛있었다”, “대기가 길었다”처럼 고객이 쓴 말을 되받아 주면 진심이 전해집니다.</li>
+      <li><b>부정 리뷰는 변명보다 사과와 개선.</b> 불편을 인정하고, 무엇을 바꾸겠다고 구체적으로 적어 주세요.</li>
+      <li><b>다음 방문을 가볍게 초대하세요.</b> 부담 없는 한마디가 재방문으로 이어집니다.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span class="brand">브링키<i>.</i></span> 소상공인 마케팅·AI 교육<br>
+    입력한 리뷰는 브라우저 안에서만 처리되며, 어디에도 저장·전송되지 않습니다.
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ---------- 상태 ---------- */
+var state = {
+  industry: "식당",
+  tone: "친근",
+  stars: 5,
+  seed: 0,
+  replies: []
+};
+
+var EXAMPLES = [
+  {
+    industry: "카페", shop: "강릉 바다카페", stars: 5, tone: "친근",
+    review: "커피도 맛있고 사장님이 너무 친절하셨어요. 창가 자리에서 바다 보면서 쉬기 딱 좋았습니다. 디저트도 맛있어서 다음에 또 오려고요!"
+  },
+  {
+    industry: "식당", shop: "바다식당", stars: 2, tone: "정중",
+    review: "음식은 괜찮았는데 대기가 너무 길었어요. 주문하고 40분 넘게 기다렸고, 주차도 불편해서 아쉬웠습니다."
+  },
+  {
+    industry: "미용실", shop: "라온헤어", stars: 4, tone: "유쾌",
+    review: "머리 마음에 들어요. 상담도 꼼꼼하게 해주시고 분위기도 편안했어요. 다음에도 또 올게요!"
+  }
+];
+
+/* ---------- 키워드 사전 ----------
+   리뷰에서 찾으면 답글에 반영할 주제들.
+   words: 탐지 단어, pos/neg: 긍·부정 문맥에서 되받을 표현 */
+var TOPICS = [
+  { key: "맛",     words: ["맛있", "맛집", "음식", "요리", "메뉴", "간이", "신선"],
+    pos: "음식이 입맛에 맞으셨다니", neg: "음식 맛에서 아쉬움을 드렸다니" },
+  { key: "커피·음료", words: ["커피", "라떼", "아메리카노", "음료", "디저트", "케이크", "빵"],
+    pos: "커피와 디저트를 맛있게 드셨다니", neg: "음료 맛에서 기대에 못 미쳤다니" },
+  { key: "친절·서비스", words: ["친절", "서비스", "직원", "사장님", "응대", "상담", "꼼꼼", "불친절"],
+    pos: "직원 응대가 마음에 드셨다니", neg: "응대 과정에서 불편을 드렸다니" },
+  { key: "대기·속도", words: ["대기", "기다", "느리", "늦", "오래 걸", "웨이팅"],
+    pos: "기다림 없이 편하게 이용하셨다니", neg: "오래 기다리시게 해 드렸다니" },
+  { key: "주차",   words: ["주차"],
+    pos: "주차까지 편하셨다니", neg: "주차가 불편하셨다니" },
+  { key: "청결",   words: ["깨끗", "청결", "위생", "더럽", "지저분"],
+    pos: "깨끗한 공간으로 기억해 주셨다니", neg: "청결 면에서 부족함이 있었다니" },
+  { key: "분위기", words: ["분위기", "인테리어", "예쁘", "감성", "편안", "조용", "시끄"],
+    pos: "분위기가 편안하셨다니", neg: "분위기 면에서 아쉬움이 있으셨다니" },
+  { key: "가격",   words: ["가격", "가성비", "저렴", "비싸", "양이 많", "푸짐"],
+    pos: "가격 대비 만족하셨다니", neg: "가격 면에서 부담을 느끼셨다니" },
+  { key: "시설·객실", words: ["객실", "침대", "욕실", "수영장", "시설", "이불", "방이"],
+    pos: "객실과 시설이 편하셨다니", neg: "시설 면에서 불편이 있으셨다니" },
+  { key: "위치·뷰", words: ["위치", "바다", "뷰", "경치", "가깝", "역에서"],
+    pos: "위치와 풍경까지 즐기셨다니", neg: "찾아오시는 길이 불편하셨다니" },
+  { key: "머리·시술", words: ["머리", "펌", "염색", "커트", "스타일", "시술"],
+    pos: "머리 스타일이 마음에 드셨다니", neg: "시술 결과에서 아쉬움이 남았다니" },
+  { key: "재방문", words: ["또 올", "또 오", "재방문", "다음에도", "단골", "또 가"],
+    pos: "다음에도 찾아 주시겠다니", neg: "다시 찾고 싶은 마음이 줄어드셨다니" }
+];
+
+var NEG_WORDS = ["불친절", "아쉬", "불편", "별로", "실망", "최악", "더럽", "지저분",
+                 "시끄", "비싸", "늦", "느리", "기다", "대기", "웨이팅", "부족", "못 미"];
+
+/* 업종별 마무리 초대 문구 */
+var INVITE = {
+  "식당":   ["다음에 오시면 계절 메뉴도 꼭 한번 드셔 보세요", "다음 방문 때는 더 맛있는 한 끼로 모시겠습니다"],
+  "카페":   ["다음엔 창가 자리에서 여유롭게 쉬어 가세요", "신메뉴도 준비 중이니 다음에 또 들러 주세요"],
+  "미용실": ["다음 방문 때도 지금처럼 꼼꼼히 봐 드릴게요", "스타일 유지 팁 필요하시면 언제든 편하게 물어보세요"],
+  "숙소":   ["다음 여행 때도 편히 쉬어 가실 수 있게 준비해 두겠습니다", "계절이 바뀌면 또 다른 풍경이 기다리고 있어요"],
+  "기타":   ["다음에도 편하게 찾아 주세요", "더 좋은 모습으로 또 뵙겠습니다"]
+};
+
+/* ---------- 유틸 ---------- */
+function $(id) { return document.getElementById(id); }
+
+/* 시드 기반 의사난수: '다시 생성'마다 다른 조합이 나오도록 */
+function rng(seed) {
+  var s = seed * 9301 + 49297;
+  return function () {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
+}
+function pick(rand, arr) { return arr[Math.floor(rand() * arr.length) % arr.length]; }
+function shuffle(rand, arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(rand() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* 주제별 '아쉬운 부분' 명사 표현 (두 번째 키워드 사과 문장용) */
+var ISSUE = {
+  "맛": "음식 맛", "커피·음료": "음료 맛", "친절·서비스": "직원 응대",
+  "대기·속도": "대기 시간", "주차": "주차", "청결": "청결 상태",
+  "분위기": "분위기", "가격": "가격", "시설·객실": "시설",
+  "위치·뷰": "찾아오시는 길", "머리·시술": "시술 결과", "재방문": "재방문 의사"
+};
+
+/* 업종과 특히 잘 맞는 주제 (긍정 리뷰에서 먼저 되받기) */
+var INDUSTRY_BOOST = {
+  "카페": "커피·음료", "미용실": "머리·시술", "숙소": "시설·객실", "식당": "맛"
+};
+
+function detectTopics(review, negative, industry) {
+  var sentences = review.split(/[.!?\n]/);
+  var scored = [];
+  TOPICS.forEach(function (topic, idx) {
+    var hits = topic.words.filter(function (w) { return review.indexOf(w) !== -1; });
+    if (!hits.length) return;
+    var score = 0;
+    hits.forEach(function (w) {
+      /* 부정 단어 자체(대기·불친절 등)가 걸리면 불만 주제일 가능성이 큼 */
+      if (NEG_WORDS.indexOf(w) !== -1) score += 3;
+      /* 같은 문장에 부정 표현이 함께 있으면 불만 문맥으로 봄 */
+      sentences.forEach(function (s) {
+        if (s.indexOf(w) !== -1 && hasNegWords(s)) score += 2;
+        /* "음식은 괜찮았는데…"처럼 칭찬 문맥이면 불만 주제에서 제외 */
+        if (negative && s.indexOf(w) !== -1 && /괜찮|좋았|맛있었|만족|친절하셨/.test(s)) score -= 4;
+      });
+    });
+    if (!negative && INDUSTRY_BOOST[industry] === topic.key) score += 2;
+    scored.push({ topic: topic, score: score, idx: idx });
+  });
+  /* 부정 리뷰는 불만 점수 높은 주제부터, 긍정 리뷰는 업종 가중치 순 */
+  scored.sort(function (a, b) {
+    return (b.score - a.score) || (a.idx - b.idx);
+  });
+  return scored.map(function (s) { return s.topic; });
+}
+
+/* 받침 유무에 따라 '으로/로' 선택 */
+function euro(word) {
+  var code = word.charCodeAt(word.length - 1);
+  if (code >= 0xAC00 && code <= 0xD7A3) {
+    var jong = (code - 0xAC00) % 28;
+    return jong === 0 || jong === 8 ? "로" : "으로"; /* 받침 없음·ㄹ 받침은 '로' */
+  }
+  return "으로";
+}
+function hasNegWords(review) {
+  return NEG_WORDS.some(function (w) { return review.indexOf(w) !== -1; });
+}
+
+/* ---------- 답글 생성 ---------- */
+function generateReplies(opts) {
+  var rand = rng(opts.seed + 1);
+  var negative = opts.stars <= 2 || (opts.stars === 3 && hasNegWords(opts.review));
+  var topics = detectTopics(opts.review, negative, opts.industry);
+  var neutral = !negative && opts.stars === 3;
+  var shop = opts.shop.trim();
+  var shopRef = shop ? shop + "입니다" : "저희 가게입니다";
+  var shopShort = shop || "저희 가게";
+  var invite = pick(rand, INVITE[opts.industry] || INVITE["기타"]);
+
+  /* 키워드 되받기 문장 재료 */
+  var echoPos = topics.length ? topics[0].pos : "좋게 봐 주셨다니";
+  var echoPos2 = topics.length > 1 ? topics[1].pos : null;
+  var echoNeg = topics.length ? topics[0].neg : "기대에 못 미치는 경험을 드렸다니";
+  var issue2 = topics.length > 1 ? (ISSUE[topics[1].key] || null) : null;
+
+  var greetings, bodies, closings, names;
+
+  if (negative) {
+    names = ["사과·개선형 ① 정중히 사과", "사과·개선형 ② 개선 약속", "사과·개선형 ③ 재방문 초대"];
+    if (opts.tone === "유쾌") {
+      greetings = [
+        "솔직한 리뷰, 정말 감사합니다. " + shopRef + ".",
+        "귀한 시간 내어 남겨 주신 리뷰 잘 읽었습니다. " + shopRef + "."
+      ];
+    } else if (opts.tone === "친근") {
+      greetings = [
+        "안녕하세요, " + shopRef + ". 솔직한 리뷰 남겨 주셔서 감사해요.",
+        "안녕하세요! " + shopRef + ". 리뷰 꼼꼼히 읽어 봤어요."
+      ];
+    } else {
+      greetings = [
+        "안녕하세요, " + shopRef + ". 소중한 리뷰 남겨 주셔서 감사합니다.",
+        "안녕하십니까, " + shopRef + ". 귀한 의견 진심으로 감사드립니다."
+      ];
+    }
+    var waitFix = (opts.industry === "식당" || opts.industry === "카페")
+      ? "대기 시간을 줄일 수 있도록 주문·조리 순서를 다시 점검하겠습니다"
+      : "대기 시간을 줄일 수 있도록 예약·안내 순서를 다시 점검하겠습니다";
+    var improve = {
+      "대기·속도": waitFix,
+      "주차": "주차 안내를 더 알기 쉽게 정리해 안내드리겠습니다",
+      "친절·서비스": "직원 응대 교육을 다시 진행해 더 세심하게 모시겠습니다",
+      "청결": "청결 점검 횟수를 늘려 더 깨끗한 공간으로 만들겠습니다",
+      "맛": "메뉴 맛을 다시 점검해 더 나은 맛으로 보답하겠습니다",
+      "가격": "가격 대비 만족하실 수 있도록 구성을 다시 살펴보겠습니다"
+    };
+    var improveText = (topics.length && improve[topics[0].key]) ||
+      "말씀해 주신 부분은 바로 점검해 개선하겠습니다";
+
+    bodies = [
+      echoNeg + " 진심으로 죄송합니다." +
+        (issue2 ? " " + issue2 + " 부분도 함께 사과드립니다." : "") +
+        " " + improveText + ".",
+      "먼저 불편을 드려 죄송하다는 말씀부터 드립니다. " + echoNeg + " 저희도 마음이 무겁습니다. " +
+        improveText + ".",
+      echoNeg + " 정말 죄송합니다. 남겨 주신 말씀 하나하나 새기고, " +
+        improveText + "."
+    ];
+    closings = [
+      "다음에 다시 찾아 주신다면, 달라진 모습으로 꼭 보답하겠습니다.",
+      "한 번 더 기회를 주신다면 더 나아진 " + shopShort + euro(shopShort) + " 모시겠습니다.",
+      "소중한 의견 감사드리며, 더 좋은 모습으로 다시 뵙겠습니다."
+    ];
+  } else if (neutral) {
+    names = ["균형형 ① 감사+개선", "균형형 ② 솔직한 피드백 환영", "균형형 ③ 다음엔 더 좋게"];
+    greetings = opts.tone === "정중"
+      ? ["안녕하세요, " + shopRef + ". 소중한 리뷰 감사합니다.",
+         "안녕하십니까, " + shopRef + ". 귀한 의견 감사드립니다."]
+      : ["안녕하세요, " + shopRef + "! 리뷰 남겨 주셔서 감사해요.",
+         "안녕하세요! " + shopRef + ". 솔직한 리뷰 잘 읽었어요."];
+    bodies = [
+      echoPos + " 다행입니다. 다만 아쉬운 점도 있으셨을 텐데, 말씀해 주신 부분은 더 나아지도록 챙기겠습니다.",
+      "좋았던 점과 아쉬웠던 점을 솔직히 적어 주셔서 큰 도움이 됐어요. 부족했던 부분은 꼭 개선하겠습니다.",
+      echoPos + " 감사한 마음입니다. 기대에 조금 못 미친 부분은 다음 방문 때 더 잘 모실 수 있게 준비하겠습니다."
+    ];
+    closings = [
+      invite + ". 다음엔 별 다섯 개 받을 수 있게 노력하겠습니다!",
+      "다음에 오시면 더 만족하실 수 있게 준비해 둘게요.",
+      "또 찾아 주시면 더 좋은 모습으로 인사드리겠습니다."
+    ];
+  } else {
+    names = ["감사형 ① 따뜻하게", "감사형 ② 키워드 콕 집어", "감사형 ③ 재방문 초대"];
+    if (opts.tone === "유쾌") {
+      greetings = [
+        "우와, 이런 리뷰 보면 하루가 다 행복해져요! " + shopRef + ".",
+        "리뷰 읽고 저희 직원들 다 같이 웃었어요. " + shopRef + "!"
+      ];
+    } else if (opts.tone === "정중") {
+      greetings = [
+        "안녕하세요, " + shopRef + ". 따뜻한 리뷰 진심으로 감사드립니다.",
+        "안녕하십니까, " + shopRef + ". 소중한 후기 남겨 주셔서 감사합니다."
+      ];
+    } else {
+      greetings = [
+        "안녕하세요, " + shopRef + "! 따뜻한 리뷰 정말 감사해요.",
+        "안녕하세요! " + shopRef + ". 리뷰 보고 기분이 너무 좋았어요."
+      ];
+    }
+    bodies = [
+      echoPos + " 저희도 정말 기쁩니다." +
+        (echoPos2 ? " " + echoPos2 + " 더없이 감사한 마음이에요." : " 이렇게 좋게 기억해 주셔서 감사해요."),
+      "남겨 주신 말씀 하나하나가 저희에게는 큰 힘이 됩니다. " + echoPos + " 앞으로도 변함없이 정성껏 모시겠습니다.",
+      echoPos + " 보람을 느낍니다. 좋은 경험으로 남으셨다니 다행이에요."
+    ];
+    closings = [
+      invite + ". 또 뵙기를 기다릴게요!",
+      "다음 방문 때도 지금처럼 기분 좋게 모시겠습니다. 감사합니다!",
+      invite + ". 언제든 편하게 들러 주세요."
+    ];
+  }
+
+  var g = shuffle(rand, greetings);
+  var b = shuffle(rand, bodies);
+  var c = shuffle(rand, closings);
+
+  var replies = names.map(function (name, i) {
+    return {
+      name: name,
+      text: g[i % g.length] + " " + b[i % b.length] + " " + c[i % c.length]
+    };
+  });
+
+  return { replies: replies, topics: topics, negative: negative, neutral: neutral };
+}
+
+/* ---------- UI ---------- */
+var STAR_TEXT = {
+  1: "별점 1점 · 많이 아쉬운 리뷰",
+  2: "별점 2점 · 아쉬운 리뷰 (사과·개선형)",
+  3: "별점 3점 · 보통인 리뷰",
+  4: "별점 4점 · 만족한 리뷰",
+  5: "별점 5점 · 아주 만족한 리뷰"
+};
+
+function renderStars() {
+  var box = $("stars");
+  box.innerHTML = "";
+  for (var i = 1; i <= 5; i++) {
+    (function (n) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "star" + (n <= state.stars ? " on" : "");
+      btn.textContent = "★";
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", n === state.stars ? "true" : "false");
+      btn.setAttribute("aria-label", "별점 " + n + "점");
+      btn.addEventListener("click", function () {
+        state.stars = n;
+        renderStars();
+      });
+      box.appendChild(btn);
+    })(i);
+  }
+  $("starLabel").innerHTML = "<strong>" + STAR_TEXT[state.stars] + "</strong>";
+}
+
+function bindChips(containerId, key) {
+  var box = $(containerId);
+  box.addEventListener("click", function (e) {
+    var btn = e.target.closest(".chip");
+    if (!btn) return;
+    state[key] = btn.getAttribute("data-value");
+    Array.prototype.forEach.call(box.querySelectorAll(".chip"), function (c) {
+      c.setAttribute("aria-pressed", c === btn ? "true" : "false");
+    });
+  });
+}
+function setChips(containerId, key, value) {
+  state[key] = value;
+  Array.prototype.forEach.call($(containerId).querySelectorAll(".chip"), function (c) {
+    c.setAttribute("aria-pressed", c.getAttribute("data-value") === value ? "true" : "false");
+  });
+}
+
+var toastTimer = null;
+function toast(html) {
+  var el = $("toast");
+  el.innerHTML = html;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2400);
+}
+
+function copyText(text, btn) {
+  function done() {
+    var original = btn.textContent;
+    btn.textContent = "✓ 복사 완료";
+    btn.classList.add("done");
+    toast("<span class='gold'>복사 완료!</span> 리뷰 답글란에 붙여 넣으세요.");
+    setTimeout(function () {
+      btn.textContent = original;
+      btn.classList.remove("done");
+    }, 2000);
+  }
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { toast("복사에 실패했어요. 길게 눌러 직접 복사해 주세요."); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else {
+    fallback();
+  }
+}
+
+function showAlert(msg) {
+  var el = $("alert");
+  el.textContent = msg;
+  el.classList.add("show");
+}
+function hideAlert() { $("alert").classList.remove("show"); }
+
+function generate(scroll) {
+  var review = $("reviewText").value.trim();
+  if (!review) {
+    showAlert("리뷰 내용을 먼저 입력해 주세요. 위의 예시 버튼을 눌러 보셔도 좋아요.");
+    $("reviewText").focus();
+    return false;
+  }
+  hideAlert();
+
+  var result = generateReplies({
+    industry: state.industry,
+    shop: $("shopName").value,
+    review: review,
+    stars: state.stars,
+    tone: state.tone,
+    seed: state.seed
+  });
+  state.replies = result.replies;
+
+  /* 반영 키워드 표시 */
+  var kwBox = $("keywords");
+  kwBox.innerHTML = "";
+  if (result.topics.length) {
+    var label = document.createElement("span");
+    label.className = "hint";
+    label.style.alignSelf = "center";
+    label.textContent = "리뷰에서 반영한 키워드:";
+    kwBox.appendChild(label);
+    result.topics.slice(0, 5).forEach(function (t) {
+      var s = document.createElement("span");
+      s.className = "kw";
+      s.textContent = "#" + t.key;
+      kwBox.appendChild(s);
+    });
+  } else {
+    var none = document.createElement("span");
+    none.className = "kw none";
+    none.textContent = "특정 키워드가 없어 일반형으로 만들었어요";
+    kwBox.appendChild(none);
+  }
+
+  $("resultMeta").textContent =
+    state.industry + " · 별점 " + state.stars + "점 · " + state.tone + "한 톤" +
+    (result.negative ? " · 사과·개선형" : "");
+
+  var box = $("replies");
+  box.innerHTML = "";
+  result.replies.forEach(function (reply, i) {
+    var div = document.createElement("article");
+    div.className = "reply";
+
+    var top = document.createElement("div");
+    top.className = "reply-top";
+    var name = document.createElement("span");
+    name.className = "reply-name";
+    name.innerHTML = "<span class='num'>" + (i + 1) + "</span>";
+    name.appendChild(document.createTextNode(reply.name));
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "📋 복사하기";
+    btn.setAttribute("aria-label", (i + 1) + "번 답글 복사하기");
+    btn.addEventListener("click", function () { copyText(reply.text, btn); });
+    top.appendChild(name);
+    top.appendChild(btn);
+
+    var p = document.createElement("p");
+    p.textContent = reply.text;
+
+    var meta = document.createElement("div");
+    meta.className = "reply-meta";
+    meta.textContent = reply.text.length + "자";
+
+    div.appendChild(top);
+    div.appendChild(p);
+    div.appendChild(meta);
+    box.appendChild(div);
+  });
+
+  $("resultCard").classList.add("show");
+  if (scroll) {
+    $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  return true;
+}
+
+/* ---------- 이벤트 ---------- */
+bindChips("industryChips", "industry");
+bindChips("toneChips", "tone");
+renderStars();
+
+$("reviewText").addEventListener("input", function () {
+  $("charCount").textContent = this.value.length.toLocaleString("ko-KR");
+  if (this.value.trim()) hideAlert();
+});
+
+$("generateBtn").addEventListener("click", function () {
+  state.seed = Math.floor(Math.random() * 100000);
+  generate(true);
+});
+
+$("regenBtn").addEventListener("click", function () {
+  state.seed += 1;
+  if (generate(false)) toast("다른 표현으로 <span class='gold'>다시 만들었어요.</span>");
+});
+
+$("resetBtn").addEventListener("click", function () {
+  $("shopName").value = "";
+  $("reviewText").value = "";
+  $("charCount").textContent = "0";
+  state.stars = 5;
+  setChips("industryChips", "industry", "식당");
+  setChips("toneChips", "tone", "친근");
+  renderStars();
+  hideAlert();
+  $("resultCard").classList.remove("show");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+Array.prototype.forEach.call(document.querySelectorAll(".example"), function (btn) {
+  btn.addEventListener("click", function () {
+    var ex = EXAMPLES[Number(btn.getAttribute("data-example"))];
+    setChips("industryChips", "industry", ex.industry);
+    setChips("toneChips", "tone", ex.tone);
+    state.stars = ex.stars;
+    renderStars();
+    $("shopName").value = ex.shop;
+    $("reviewText").value = ex.review;
+    $("charCount").textContent = ex.review.length.toLocaleString("ko-KR");
+    state.seed = Math.floor(Math.random() * 100000);
+    generate(true);
+  });
+});
+</script>
+</body>
+</html>
